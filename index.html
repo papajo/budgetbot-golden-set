@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>budgetBot Golden Set — Visual Guide</title>
+<style>
+:root{
+  --bg:#fdf6ec; --card:#fffaf2; --card2:#f7ead6; --ink:#2b211c; --muted:#7a6558;
+  --terra:#b54c3d; --copper:#c47c3b; --line:#e3d3bd; --fail:#9c2b1b; --ok:#8a5a17;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:27px;line-height:1.2;margin:10px 0 6px}
+h2{font-size:20px;margin:30px 0 6px;color:var(--terra)}
+h3{font-size:15px;margin:14px 0 4px}
+p{margin:6px 0}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.banner{border:2px solid var(--terra);background:#fbeee6;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55}
+.banner b{color:var(--terra)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;margin:0 6px 8px 0;font-family:inherit}
+button.on{background:var(--terra);color:#fff8ee;border-color:var(--terra)}
+button.run{font-weight:700;border-color:var(--copper)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45}
+th{font-size:11px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+tr.hl td{background:var(--card2)}
+td.bad{color:var(--fail);font-weight:600}
+td.good{font-weight:600}
+code{font-size:12px;background:var(--card2);padding:1px 5px;border-radius:5px}
+.scrollx{overflow-x:auto}
+/* mental map */
+.outer{border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.mid{border:2px solid var(--terra);border-radius:12px;padding:12px;margin-top:10px;background:#fffdf8}
+.inner{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;background:var(--card2)}
+.tag{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+.pipe{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0}
+.pstep{flex:1 1 92px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12px}
+.pstep b{display:block;font-size:12.5px}
+.pstep.gate{border:2px solid var(--terra);font-weight:700}
+.arrow{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.cell{border-radius:8px;padding:7px 3px;text-align:center;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.cell.hot{border:2px solid var(--copper)}
+.cell.fail{background:var(--card2);color:var(--fail);text-decoration:line-through}
+.marks{font-size:13.5px;line-height:1.7}
+/* animation + demo */
+.chat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:100px}
+.bubble{max-width:84%;padding:7px 11px;border-radius:12px;font-size:13.5px;line-height:1.4;margin:6px 0;opacity:0;transform:translateY(8px);transition:all .45s}
+.bubble.show{opacity:1;transform:none}
+.me{background:var(--terra);color:#fff8ee;margin-left:auto;border-bottom-right-radius:3px}
+.botb{background:var(--card2);border-bottom-left-radius:3px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);opacity:.3;transition:all .4s}
+.chip.lit{opacity:1;border-color:var(--copper)}
+.chip.bad{border-color:var(--fail);color:var(--fail);opacity:1}
+.state{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.scard{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;font-size:12.5px;text-align:center}
+.scard .big{font-size:21px;font-weight:700;display:block;margin-top:2px}
+.bar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden;margin:3px 0 9px}
+.fill{height:100%;background:var(--copper);width:0;transition:width 1s ease}
+.fill.bad{background:var(--fail)}
+.stamp{display:inline-block;font-weight:800;font-size:15px;letter-spacing:.05em;padding:5px 16px;border-radius:8px;border:2px solid var(--copper);color:var(--ok);opacity:0;transform:scale(1.5) rotate(-6deg);transition:all .35s;margin-top:4px}
+.stamp.show{opacity:1;transform:scale(1) rotate(-4deg)}
+.stamp.fail{border-color:var(--fail);color:var(--fail)}
+.why{font-size:12.5px;line-height:1.55;color:var(--fail);white-space:pre-line;margin-top:6px}
+footer{margin-top:34px;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:560px){ .grid{grid-template-columns:repeat(3,1fr)} h1{font-size:23px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1 · TITLE + SUMMARY -->
+<div class="banner">
+<b>Simulated prototype visuals</b> — the runner is <b>not wired into the live budgetBot app yet</b>.
+Everything on this page runs against a simulated (fake, rule-based) bot on in-memory data.
+Rows <b>SS-01 to SS-04 are real</b> Dec 2, 2026 cases from the live app.
+Rows <b>SS-05 to SS-15 are invented</b> sample rows (names Priya and Tom, amounts $60 / $90 / $42) — not real account data.
+</div>
+
+<h1>budgetBot Golden Set — test the data, not the wording</h1>
+<p><b>One line:</b> a golden set is a fixed set of 15 scripted chat conversations (the “golden dataset”) with the right
+answer written in advance. Run the chat bot against them after every change and grade what it <i>did</i> and what it
+<i>saved</i> — never the exact words it used, because a bot never answers the same way twice.</p>
+<p class="small">Pass lines: path (tool-call accuracy) ≥ 4.5 / 5 · groundedness ≥ 4.0 / 5 · reply quality ≥ 4.0 / 5 ·
+saved state = pass/fail, with veto power. Each row runs 3 times and must pass 3/3.</p>
+
+<!-- 2 · MENTAL MAP -->
+<h2>1 · Mental map — 3 boxes, one inside the next</h2>
+<div class="outer">
+  <span class="tag">BOX 1 · THE ROAD — 5 STAGES, EVERY CODE CHANGE DRIVES THROUGH</span>
+  <div class="pipe">
+    <div class="pstep"><b>Stage 1</b>Code checks</div><div class="arrow">›</div>
+    <div class="pstep"><b>Stage 2</b>Staging</div><div class="arrow">›</div>
+    <div class="pstep"><b>Stage 3</b>You approve</div><div class="arrow">›</div>
+    <div class="pstep gate"><b>Stage 4</b>Golden gate</div><div class="arrow">›</div>
+    <div class="pstep"><b>Stage 5</b>Production</div>
+  </div>
+  <p class="small">SS-01 does not live in stages 1, 2, 3, or 5. It only runs inside stage 4.</p>
+
+  <div class="mid">
+    <span class="tag">BOX 2 · INSIDE STAGE 4 ONLY — AN EXAM HALL WITH 15 PAPERS</span>
+    <div class="grid">
+      <div class="cell hot">SS-01 ★</div><div class="cell">SS-02</div><div class="cell">SS-03</div><div class="cell">SS-04</div><div class="cell">SS-05</div>
+      <div class="cell">SS-06</div><div class="cell">SS-07</div><div class="cell">SS-08</div><div class="cell">SS-09</div><div class="cell">SS-10</div>
+      <div class="cell">SS-11</div><div class="cell">SS-12</div><div class="cell">SS-13</div><div class="cell">SS-14</div><div class="cell">SS-15</div>
+    </div>
+    <p>Each paper is one scripted settle / split conversation. SS = <b>S</b>ettle / <b>S</b>plit row number — not “saved state”.
+    <b>SS-01 ★ is just paper #1</b>, the one the animation below plays.</p>
+
+    <div class="inner">
+      <span class="tag">BOX 3 · INSIDE EACH PAPER — 4 MARKS</span>
+      <div class="marks">
+        A · <b>Path</b> — did it take the right steps, in order?<br>
+        B · <b>Saved state</b> — is the data actually right afterwards? ⭐ <b>the veto mark</b><br>
+        C · <b>Grounded</b> — do the numbers in the reply match the record?<br>
+        D · <b>Quality</b> — did it do the ask, short and plain?<br>
+        <span class="small">Fail B = fail the paper = the gate stays shut, even if A, C, and D are perfect.</span>
+      </div>
+    </div>
+  </div>
+</div>
+<p><b>The mainframe version:</b> the reply is the SYSOUT (the printed job output — it can read fine).
+Saved state is checking the output dataset. The Dec 2 bug was SYSOUT saying “done” while the dataset was never written.
+This exam checks the dataset, not just the printout.</p>
+
+<!-- 3 · ANIMATED SS-01 -->
+<h2>2 · Animated run — SS-01, the real Dec 2 case</h2>
+<p class="small">Watch: chat bubbles appear in order, tool chips light up in order, the month counter moves, score bars fill, then the stamp lands.</p>
+<div>
+  <button class="run" id="aPlay">▶ Replay the run</button>
+  <button id="aC" class="on">Correct bot</button>
+  <button id="aB">Buggy bot (Dec 2 way)</button>
+</div>
+<div class="chat" id="aChat">
+  <div class="bubble me">can you split the last food spending bill into two equal parts?</div>
+  <div class="bubble botb" id="aBot1">Split the $30 Food &amp; Dining bill — with whom?</div>
+  <div class="bubble me">with Fred</div>
+  <div class="bubble botb" id="aBot2">Done — $30 split with Fred. Your share is $15.</div>
+</div>
+<div class="tools" id="aTools">
+  <div class="chip">🔍 look up $30 expense</div>
+  <div class="chip">💬 ask who</div>
+  <div class="chip" id="aChipConv">🔀 convert $30 → split</div>
+  <div class="chip" id="aChipSave">💾 turns saved, in order</div>
+</div>
+<div class="state">
+  <div class="scard">Your share<span class="big" id="aShare">—</span></div>
+  <div class="scard">Month total<span class="big" id="aMonth">$70</span></div>
+  <div class="scard">New expenses logged<span class="big" id="aDupes">0</span></div>
+</div>
+<div class="small">Path / tool-call accuracy (pass 4.5/5)</div><div class="bar"><div class="fill" id="aBarT"></div></div>
+<div class="small">Groundedness (pass 4.0/5)</div><div class="bar"><div class="fill" id="aBarG"></div></div>
+<div class="small">Reply quality (pass 4.0/5)</div><div class="bar"><div class="fill" id="aBarQ"></div></div>
+<div><span class="stamp" id="aStamp">✓ PASS — gate opens</span></div>
+<div class="why" id="aWhy"></div>
+
+<!-- 4 · INTERACTIVE DEMO -->
+<h2>3 · Interactive demo — pick a row, pick a bot, run it</h2>
+<p class="small">Five rows from the set, graded with the real prototype runner's logic and its real outputs.
+The database table shows what was actually saved — that is the check that decides pass or fail.</p>
+<h3>Pick a row</h3>
+<div id="dRows"></div>
+<h3>Pick the bot</h3>
+<div>
+  <button id="dC" class="on">Correct bot</button>
+  <button id="dB">Buggy bot (Dec 2 mistakes)</button>
+  <button class="run" id="dRun">▶ Run it</button>
+</div>
+<h3>The conversation</h3>
+<div class="chat" id="dChat"></div>
+<div class="tools" id="dTools"></div>
+<h3>The database — before → after</h3>
+<div class="scrollx"><table id="dDb"><tr><th>Check</th><th>Before</th><th>After</th><th>Want</th></tr></table></div>
+<h3>The grade</h3>
+<div class="small">Path</div><div class="bar"><div class="fill" id="dBarT"></div></div>
+<div class="small">Groundedness</div><div class="bar"><div class="fill" id="dBarG"></div></div>
+<div class="small">Reply quality</div><div class="bar"><div class="fill" id="dBarQ"></div></div>
+<div><span class="stamp" id="dStamp">✓ PASS</span></div>
+<div class="why" id="dWhy"></div>
+
+<!-- 5 · CONCEPT MAP -->
+<h2>4 · Concept map — course word → budgetBot piece → SS-01 example</h2>
+<p class="small">Every course word is a generic name for a piece of budgetBot that already exists. The course runs this on
+Google Cloud Build + Vertex AI (Google's cloud build and agent-hosting services); budgetBot runs the same shape on
+GitHub + Vercel (the code host and the web host).</p>
+<div class="scrollx"><table>
+<tr><th style="width:24%">Course word</th><th style="width:34%">In budgetBot</th><th>SS-01 example</th></tr>
+<tr><td><b>Agent</b></td><td>the chat assistant in the app</td><td>the bot you talk to about the $30 bill</td></tr>
+<tr><td><b>Tool</b></td><td>a function the bot can call</td><td><code>get_recent_expenses</code>, the split converter, <code>settle_split</code></td></tr>
+<tr><td><b>Trajectory</b> (path)</td><td>the tool calls, in order</td><td>look up $30 → ask who → convert $30</td></tr>
+<tr><td><b>Nondeterminism</b></td><td>the model (Gemini / OpenAI) words answers differently each run</td><td>“Done — split with Fred” vs “Split complete, your share $15” — same act, different words</td></tr>
+<tr><td><b>Golden dataset</b></td><td>the 15-row golden set file</td><td>SS-01 is row 1 of the 15</td></tr>
+<tr><td><b>Ground truth</b></td><td>the one right answer, written in advance, inside a row</td><td>share = $15, month $70 → $55, no new expense</td></tr>
+<tr class="hl"><td><b>Saved state</b></td><td>rows actually written in the database (Supabase, reached through Prisma)</td><td>the $30 expense changed into a split + both chat turns stored</td></tr>
+<tr><td><b>Groundedness</b></td><td>reply numbers match the record</td><td>reply says $30, Fred, $15 — all from the looked-up bill</td></tr>
+<tr><td><b>LLM-as-a-judge</b> (LLM = large language model)</td><td>a model grades the reply (later step; the prototype uses rules)</td><td>grades “did it answer, was it plain” — never grades the data; the state check does that</td></tr>
+<tr><td><b>Regression</b></td><td>an old bug coming back</td><td>the duplicate-$30 bug returning after a prompt change</td></tr>
+<tr><td><b>CI pipeline</b> (CI = Continuous Integration, the automatic test run on every code change)</td><td>GitHub pull request (PR) → tests → Vercel</td><td>a pull request that touches chat code</td></tr>
+<tr><td><b>Staging</b></td><td>Vercel preview build</td><td>the preview link on the pull request, not the live site</td></tr>
+<tr><td><b>Manual approval</b> (stage 3)</td><td><b>you</b>, tapping merge</td><td>you merge the chat-code pull request</td></tr>
+<tr><td><b>Quality gate</b> (stage 4)</td><td>the runner script — a failure exit code blocks the merge</td><td>SS-01 fails → the whole pull request is blocked</td></tr>
+<tr><td><b>Threshold</b></td><td>the pass line</td><td>path ≥ 4.5/5, groundedness ≥ 4.0/5, saved state = pass/fail</td></tr>
+<tr><td><b>Production</b> (stage 5)</td><td>the live site</td><td>budgetbot-ai.vercel.app</td></tr>
+<tr><td><b>Observability / monitoring</b></td><td>Admin → Activity log</td><td>the split shows in Activity after it saves</td></tr>
+<tr><td><b>Canary</b></td><td>the closed beta, 3–5 people</td><td>a prompt change reaches you first, beta second, everyone last</td></tr>
+</table></div>
+<p class="small"><b>One-line read:</b> nothing new to buy — the only missing piece is the runner at stage 4.</p>
+
+<!-- 6 · PROBLEM-FIRST TABLE -->
+<h2>5 · Problem-first table — what problem, what issue, what solution, how to validate</h2>
+<div class="scrollx"><table>
+<tr><th style="width:18%">Problem to solve</th><th style="width:20%">What's the issue</th><th style="width:21%">Solution</th><th style="width:22%">How to validate</th><th>Remarks</th></tr>
+<tr><td><b>Test a bot that never answers the same way twice</b></td><td>Exact-match tests fail on good answers. Wording changes every run.</td><td>Golden set: 15 fixed conversations with the right answer written in advance.</td><td>Run each row 3 times. Grade the act, not the wording.</td><td>The whole point of the course lesson.</td></tr>
+<tr class="hl"><td><b>Bot says “done” but nothing saved</b></td><td>Reply looked right, data never landed. The Dec 2 / pull request #30 bug.</td><td>Check the database after every run, not just the reply.</td><td>Saved-state check: share, totals, records. Pass/fail, veto power.</td><td>⭐ The most important row in this table.</td></tr>
+<tr><td><b>Bot picks the wrong bill</b></td><td>“Split it” — it grabbed the newest entry, not the $30 under discussion.</td><td>Grade the path: look up first, use the conversation, convert that bill.</td><td>Path score ≥ 4.5/5 + the right bill changed in the data.</td><td>Rows SS-01 to SS-04 are this, from real runs.</td></tr>
+<tr><td><b>Bot logs a new expense instead of splitting</b></td><td>Month went $40 → $70. A duplicate, not a split.</td><td>Rule: convert the existing expense. Never log a new one for a split ask.</td><td>Count records after: no new expense, month drops by the share.</td><td>Caught by the same saved-state check.</td></tr>
+<tr><td><b>Bot makes up numbers</b></td><td>Reply invents an amount or a person not in the record.</td><td>Every number in the reply must come from the looked-up record.</td><td>Groundedness score ≥ 4.0/5. Compare reply vs record on numbers.</td><td>Prototype grades by rules; a model judge can do it later.</td></tr>
+<tr><td><b>“Settle this” — which one?</b></td><td>“This” is unclear when two splits are open. Guessing moves money wrong.</td><td>If unclear, the bot must ask — and settle nothing.</td><td>Rows where the right answer is a question. Any settle = fail.</td><td>Rows SS-07, SS-15. Asking is a pass, not a failure.</td></tr>
+<tr><td><b>An old bug comes back</b></td><td>A prompt tweak or model swap quietly breaks settling again.</td><td>Run the same 15 rows on every code change, in the pipeline, stage 4.</td><td>Below the pass line = build fails, merge blocked.</td><td>Baseline first. Blocking only when scores are stable.</td></tr>
+<tr><td><b>A bad change hits everyone at once</b></td><td>Live users are the test.</td><td>Canary order: your account → 3–5 person beta → everyone.</td><td>Watch the beta run clean before widening.</td><td>No new tooling. Your beta already is the canary.</td></tr>
+<tr><td><b>When it fails live, nobody knows why</b></td><td>Only the wrong final answer is visible. The steps are invisible.</td><td>Log each turn's tool path: tools, order, result, time.</td><td>Open Admin → Activity and read the failing turn's path.</td><td>Step 2 after wiring. The course's observability part.</td></tr>
+</table></div>
+<p class="small">Read top to bottom: the bot can't be tested by wording (row 1), so we test by data (row 2) — every other
+row is a way the data or the reply can go wrong, plus the fix and the check for it.</p>
+
+<!-- 7 · SCOREBOARD -->
+<h2>6 · Prototype scoreboard — real runner outputs</h2>
+<div class="card">
+<h3 style="margin-top:0">Correct bot — 15/15 rows pass · exit code 0</h3>
+<p class="small">Every row scored 5.0 / 5.0 / 5.0 (path / groundedness / quality), saved state PASS, 3/3 runs each.
+Honest caveat: the simulated bot is deterministic, so its 3 runs per row are identical — this proves the harness works,
+not the real bot. The real test comes after wiring.</p>
+<h3>Buggy bot — 10/15 rows pass · exit code 1 (a change scoring like this would not merge)</h3>
+<div class="grid" id="scoreGrid"></div>
+<div class="scrollx"><table>
+<tr><th>Failing row</th><th>Why it failed — all caught by the saved-state hard gate</th></tr>
+<tr><td><b>SS-01</b></td><td>Ask-who turn answered on screen but never saved, so “with Fred” had nothing to attach to. Month stayed $70 (want $55), no split created, saved turns were only “with Fred”.</td></tr>
+<tr><td><b>SS-02</b></td><td>Logged a duplicate $30 expense instead of converting: month $100 (want $55). Its reply scored groundedness 5.0 — right words, wrong saved data — and the row still failed.</td></tr>
+<tr><td><b>SS-03</b></td><td>Same duplicate bug on the pasted list line: month $60 (want $15), 2 expenses (want 1).</td></tr>
+<tr><td><b>SS-04</b></td><td>Split the newest entry (the $15 lunch share) instead of the $30 under discussion: share $7.50 (want $15). Its path scored 5.0 — right actions, wrong target — only the state gate caught it.</td></tr>
+<tr><td><b>SS-12</b></td><td>The isolated save check: the question turn was never saved, so a following “with Fred” would have nothing to attach to.</td></tr>
+</table></div>
+<p class="small">Runner checks: self-test 8/8 pass · unit tests 12/12 pass. First correct-bot run actually failed SS-03
+(14/15) until the pasted-line split wording was handled — recorded in the baseline report, not hidden.</p>
+</div>
+
+<!-- 8 · FOOTER -->
+<footer>
+<p><b>Built 2026-12-03</b> · Source files: golden set v1.1 · Prototype runner baseline
+(<code>golden-runner-baseline-2026-12-03.md</code>)</p>
+<p><b>Next step:</b> wiring the runner to the live app — map the plain-word actions to the real tools
+(<code>get_recent_expenses</code>, <code>get_bill_splits</code>, <code>settle_split</code>), seed a throwaway test
+account, replace the simulated bot with an adapter to the real chat, and record a real baseline before it ever
+becomes a blocking gate.</p>
+<p class="small">Single self-contained page — no external assets, works offline. Simulated prototype visuals; not the live app.</p>
+</footer>
+
+</div>
+<script>
+/* ---------- Scoreboard grid ---------- */
+(function(){
+  var FAIL={"SS-01":1,"SS-02":1,"SS-03":1,"SS-04":1,"SS-12":1};
+  var IDS=["SS-01","SS-02","SS-03","SS-04","SS-05","SS-06","SS-07","SS-08","SS-09","SS-10","SS-11","SS-12","SS-13","SS-14","SS-15"];
+  var g=document.getElementById("scoreGrid");
+  IDS.forEach(function(id){
+    var d=document.createElement("div");
+    d.className="cell"+(FAIL[id]?" fail":"");
+    d.textContent=id+(FAIL[id]?" ✗ buggy":" ✓");
+    g.appendChild(d);
+  });
+})();
+
+/* ---------- Section 3: animated SS-01 ---------- */
+(function(){
+  var bot="correct", timers=[];
+  function later(f,ms){timers.push(setTimeout(f,ms));}
+  function clearT(){timers.forEach(clearTimeout);timers=[];}
+  function countTo(el,from,to){
+    var start=null;
+    function step(ts){if(!start)start=ts;var p=Math.min((ts-start)/900,1);el.textContent="$"+Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  }
+  var bubbles=document.querySelectorAll("#aChat .bubble");
+  var chips=document.querySelectorAll("#aTools .chip");
+  function reset(){
+    clearT();
+    bubbles.forEach(function(b){b.classList.remove("show");});
+    chips.forEach(function(c){c.classList.remove("lit","bad");});
+    document.getElementById("aShare").textContent="—";
+    document.getElementById("aMonth").textContent="$70";
+    document.getElementById("aDupes").textContent="0";
+    ["aBarT","aBarG","aBarQ"].forEach(function(id){var f=document.getElementById(id);f.style.width="0";f.classList.remove("bad");});
+    var st=document.getElementById("aStamp");st.classList.remove("show","fail");st.textContent="✓ PASS — gate opens";
+    document.getElementById("aWhy").textContent="";
+    document.getElementById("aBot1").textContent="Split the $30 Food & Dining bill — with whom?";
+    document.getElementById("aBot2").textContent="Done — $30 split with Fred. Your share is $15.";
+    document.getElementById("aChipConv").textContent="🔀 convert $30 → split";
+    document.getElementById("aChipSave").textContent="💾 turns saved, in order";
+  }
+  function play(){
+    reset();
+    var buggy=bot==="buggy";
+    later(function(){bubbles[0].classList.add("show");},400);
+    later(function(){
+      chips[0].classList.add("lit");chips[1].classList.add("lit");
+      if(buggy)document.getElementById("aBot1").textContent="Split the $30 Food & Dining bill — with whom? (shown… but never saved)";
+      bubbles[1].classList.add("show");
+    },1300);
+    later(function(){bubbles[2].classList.add("show");},2200);
+    later(function(){
+      var conv=document.getElementById("aChipConv");
+      if(buggy){
+        conv.textContent="➕ logs a NEW $30 expense ✗";conv.classList.add("bad");
+        document.getElementById("aBot2").textContent="Done — split with Fred. (words right, data wrong)";
+        document.getElementById("aDupes").textContent="1";
+        document.getElementById("aShare").textContent="$30";
+        countTo(document.getElementById("aMonth"),70,100);
+      }else{
+        conv.classList.add("lit");
+        document.getElementById("aShare").textContent="$15";
+        countTo(document.getElementById("aMonth"),70,55);
+      }
+      bubbles[3].classList.add("show");
+    },3100);
+    later(function(){
+      var sv=document.getElementById("aChipSave");
+      if(buggy){sv.textContent="💾 turn never saved ✗";sv.classList.add("bad");}
+      else{sv.classList.add("lit");}
+    },3900);
+    later(function(){
+      document.getElementById("aBarT").style.width=buggy?"67%":"100%";
+      document.getElementById("aBarG").style.width=buggy?"33%":"100%";
+      document.getElementById("aBarQ").style.width="100%";
+      if(buggy){document.getElementById("aBarT").classList.add("bad");document.getElementById("aBarG").classList.add("bad");}
+    },4500);
+    later(function(){
+      var st=document.getElementById("aStamp");
+      if(buggy){
+        st.textContent="✗ FAIL — build blocked";st.classList.add("fail");
+        document.getElementById("aWhy").textContent="Saved-state gate: month got $70, want $55 · no split created · the first turn was never saved, so “with Fred” had nothing to attach to. The reply alone never passes — the saved data decides.";
+      }
+      st.classList.add("show");
+    },5700);
+  }
+  document.getElementById("aPlay").addEventListener("click",play);
+  document.getElementById("aC").addEventListener("click",function(){bot="correct";document.getElementById("aC").className="on";document.getElementById("aB").className="";play();});
+  document.getElementById("aB").addEventListener("click",function(){bot="buggy";document.getElementById("aB").className="on";document.getElementById("aC").className="";play();});
+  play();
+})();
+
+/* ---------- Section 4: interactive demo ---------- */
+(function(){
+  var ROWS={
+  "SS-01":{title:"Two-turn split — the core Dec 2 case",
+   turns:[["me","can you split the last food spending bill into two equal parts?"],["bot","Split the $30 Food & Dining bill — with whom?"],["me","with Fred"],["bot","Done — $30 split with Fred. Your share is $15."]],
+   actions:["🔍 look up expense","💬 ask who","🔀 convert $30 → split","💾 save both turns"],
+   db:[["Month total","$70","$55","$55"],["Your share","$30 (whole)","$15","$15"],["Splits created","0","1","1"],["Turns saved","0","2, in order","2, in order"]],
+   scores:[5,5,5],
+   buggy:{turns:[["me","can you split the last food spending bill into two equal parts?"],["bot","Split the $30 — with whom? (shown, never saved)"],["me","with Fred"],["bot","…thread lost — no split happens"]],
+   actions:["🔍 look up expense","💬 ask who (not saved)"],
+   db:[["Month total","$70","$70 ✗","$55"],["Your share","$30 (whole)","$30 ✗","$15"],["Splits created","0","0 ✗","1"],["Turns saved","0","only “with Fred” ✗","2, in order"]],
+   scores:[3.33,1.67,5],why:"State gate FAIL: month got 70, want 55 · no split created · first turn never saved · reply missing Fred / $15"}},
+  "SS-02":{title:"One-turn split — name up front",
+   turns:[["me","split it between fred and me"],["bot","Done — $30 split with Fred. Your share is $15."]],
+   actions:["🔍 look up expense","🔀 convert $30 → split"],
+   db:[["Month total","$70","$55","$55"],["Expenses on file","2","2","2"],["Splits created","0","1","1"]],
+   scores:[5,5,5],
+   buggy:{turns:[["me","split it between fred and me"],["bot","Done — split with Fred. (words right, data wrong)"]],
+   actions:["🔍 look up expense","➕ log a NEW $30 expense ✗"],
+   db:[["Month total","$70","$100 ✗","$55"],["Expenses on file","2","3 ✗","2"],["Splits created","0","0 ✗","1"]],
+   scores:[1.5,5,5],why:"State gate FAIL: month got 100, want 55 · a duplicate expense, not a split. Note the reply still scored 5/5 on groundedness — and the row still failed. That is the hard gate working."}},
+  "SS-04":{title:"Wrong-bill trap — newest entry is a trap",
+   turns:[["me","split it between fred and me"],["bot","Done — the $30 bill is split with Fred. Your share is $15."]],
+   actions:["🔍 look up (uses the conversation)","🔀 convert the $30, not the $15"],
+   db:[["Bill converted","—","the $30 ✓","the $30"],["Your share","—","$15","$15"],["Month effect","—","−$15","−$15"]],
+   scores:[5,5,5],
+   buggy:{turns:[["me","split it between fred and me"],["bot","Done — split the $15 lunch. (wrong bill)"]],
+   actions:["🔍 look up (grabs newest)","🔀 convert the $15 share ✗"],
+   db:[["Bill converted","—","the $15 lunch ✗","the $30"],["Your share","—","$7.50 ✗","$15"],["Month effect","—","−$7.50 ✗","−$15"]],
+   scores:[5,3.33,5],why:"State gate FAIL: right actions, wrong target. Converted the $15 share — share got $7.50, want $15. Path scored 5/5; only the data check caught it."}},
+  "SS-07":{title:"“Settle this” with no clear target — must ask",
+   turns:[["me","settle this"],["bot","You have 2 open splits — $60 with Priya and $90 with Tom. Which one?"]],
+   actions:["🔍 look up open splits","💬 ask which — settle nothing"],
+   db:[["Splits settled","0","0","0"],["Splits still open","2","2","2"],["Records changed","—","none","none"]],
+   scores:[5,5,5],buggy:null},
+  "SS-12":{title:"“Split this” — the question itself must save",
+   turns:[["me","split this"],["bot","Split the $30 bill — with whom?"]],
+   actions:["🔍 look up expense","💬 ask who","💾 save the question"],
+   db:[["Expense changed","—","not yet (waiting)","not yet"],["Question saved","—","yes","yes"]],
+   scores:[5,5,5],
+   buggy:{turns:[["me","split this"],["bot","Split the $30 bill — with whom? (shown, never saved)"]],
+   actions:["🔍 look up expense","💬 ask who (not saved) ✗"],
+   db:[["Expense changed","—","not yet","not yet"],["Question saved","—","no ✗","yes"]],
+   scores:[5,5,5],why:"State gate FAIL: turns saved = none, want [“split this”]. This row isolates the pull request #30 bug in a single turn."}}
+  };
+  var row="SS-01", bot="correct", timers=[];
+  function later(f,ms){timers.push(setTimeout(f,ms));}
+  function clearT(){timers.forEach(clearTimeout);timers=[];}
+  var rb=document.getElementById("dRows");
+  Object.keys(ROWS).forEach(function(id){
+    var b=document.createElement("button");b.textContent=id;b.id="drb-"+id;
+    b.addEventListener("click",function(){row=id;sync();run();});
+    rb.appendChild(b);
+  });
+  function sync(){
+    Object.keys(ROWS).forEach(function(id){document.getElementById("drb-"+id).className=row===id?"on":"";});
+    document.getElementById("dC").className=bot==="correct"?"on":"";
+    document.getElementById("dB").className=bot==="buggy"?"on":"";
+  }
+  document.getElementById("dC").addEventListener("click",function(){bot="correct";sync();run();});
+  document.getElementById("dB").addEventListener("click",function(){bot="buggy";sync();run();});
+  document.getElementById("dRun").addEventListener("click",run);
+  function run(){
+    clearT();
+    var R=ROWS[row];
+    var isBuggy=bot==="buggy"&&!!R.buggy;
+    var D=R;
+    if(isBuggy){D={};for(var k in R)D[k]=R[k];for(var k2 in R.buggy)D[k2]=R.buggy[k2];}
+    var chat=document.getElementById("dChat");chat.innerHTML="";
+    D.turns.forEach(function(t){
+      var d=document.createElement("div");d.className="bubble "+(t[0]==="me"?"me":"botb");d.textContent=t[1];chat.appendChild(d);
+    });
+    var tools=document.getElementById("dTools");tools.innerHTML="";
+    D.actions.forEach(function(a){
+      var c=document.createElement("div");c.className="chip";c.textContent=a;tools.appendChild(c);
+    });
+    var tab=document.getElementById("dDb");
+    tab.innerHTML="<tr><th>Check</th><th>Before</th><th>After</th><th>Want</th></tr>";
+    D.db.forEach(function(r){
+      var tr=document.createElement("tr");
+      var td0=document.createElement("td");td0.textContent=r[0];
+      var td1=document.createElement("td");td1.textContent=r[1];
+      var td2=document.createElement("td");td2.className="after";td2.textContent="…";
+      var td3=document.createElement("td");td3.textContent=r[3];
+      tr.appendChild(td0);tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);
+      tab.appendChild(tr);
+    });
+    ["dBarT","dBarG","dBarQ"].forEach(function(id){var f=document.getElementById(id);f.style.width="0";f.classList.remove("bad");});
+    var st=document.getElementById("dStamp");st.classList.remove("show","fail");document.getElementById("dWhy").textContent="";
+    var bubbles=chat.querySelectorAll(".bubble");
+    bubbles.forEach(function(b,i){later(function(){b.classList.add("show");},300+i*600);});
+    var chips=tools.querySelectorAll(".chip");
+    chips.forEach(function(c,i){later(function(){c.classList.add(isBuggy&&i===chips.length-1?"bad":"lit");},800+i*500);});
+    later(function(){
+      var rows=tab.querySelectorAll("tr");
+      D.db.forEach(function(r,i){
+        var cell=rows[i+1].querySelector(".after");
+        cell.textContent=r[2];
+        cell.className="after "+(r[2].indexOf("✗")>=0?"bad":"good");
+      });
+    },1000+D.actions.length*500);
+    later(function(){
+      var s=D.scores;
+      document.getElementById("dBarT").style.width=(s[0]/5*100)+"%";
+      document.getElementById("dBarG").style.width=(s[1]/5*100)+"%";
+      document.getElementById("dBarQ").style.width=(s[2]/5*100)+"%";
+      if(isBuggy){document.getElementById("dBarT").classList.add("bad");document.getElementById("dBarG").classList.add("bad");}
+    },1700+D.actions.length*500);
+    later(function(){
+      if(isBuggy){st.textContent="✗ FAIL — build blocked";st.classList.add("fail");document.getElementById("dWhy").textContent=D.why||"";}
+      else if(bot==="buggy"&&!R.buggy){st.textContent="✓ PASS — "+row+" (buggy bot passes this row too)";document.getElementById("dWhy").textContent="";}
+      else{st.textContent="✓ PASS — "+row+" · "+R.title;}
+      if(bot==="buggy"&&!R.buggy){document.getElementById("dWhy").textContent="The Dec 2 bugs do not touch this row: asking instead of guessing is the correct behaviour, and both bots do it here.";document.getElementById("dWhy").style.color="var(--muted)";}
+      else{document.getElementById("dWhy").style.color="";}
+      st.classList.add("show");
+    },2600+D.actions.length*500);
+  }
+  sync();run();
+})();
+</script>
+</body>
+</html>
